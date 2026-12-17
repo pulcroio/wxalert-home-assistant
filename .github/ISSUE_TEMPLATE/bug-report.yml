@@ -1,0 +1,37 @@
+name: Bug report
+description: Report a reproducible problem with the WxAlert Home Assistant integration.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        GitHub issues are public. Remove instance IDs, pairing codes, activation links, account details, exact locations, and secrets from logs and screenshots.
+        For account, pairing, or location-specific problems, use [private WxAlert support](https://wxalert.pulcro.io/issues/#private-support).
+  - type: input
+    id: home-assistant-version
+    attributes:
+      label: Home Assistant Core version
+    validations:
+      required: true
+  - type: input
+    id: wxalert-version
+    attributes:
+      label: WxAlert version
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Redacted logs or screenshots
+      description: Optional. Include a WxAlert error code if you have one.
