@@ -1,0 +1,22 @@
+simulate_alert:
+  name: Simulate alert
+  description: Run matching WxAlert automations with a simulated event.
+  fields:
+    alert_type:
+      name: Alert type
+      description: An alert type enabled in the WxAlert integration.
+      required: true
+      selector:
+        text:
+    status:
+      name: Status
+      required: true
+      selector:
+        select:
+          options:
+            - label: Scheduled
+              value: scheduled
+            - label: Started
+              value: started
+            - label: Ended
+              value: ended

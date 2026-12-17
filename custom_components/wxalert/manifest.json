@@ -1,6 +1,7 @@
 {
   "domain": "wxalert",
   "name": "WxAlert",
+  "after_dependencies": ["http"],
   "categories": ["weather_alerts.public_warnings"],
   "codeowners": [],
   "config_flow": true,

@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Set up WxAlert",
-        "description": "WxAlert by [Pulcro.io](https://pulcro.io/) brings weather alerts to your Home Assistant location. Sign in to get started, or enter a key if you already have one.",
+        "description": "WxAlert by [Pulcro.io]({pulcro_url}) brings weather alerts to your Home Assistant location. Sign in to get started, or enter a key if you already have one.",
         "menu_options": {
           "api_key": "I already have a WxAlert key",
           "pairing": "Sign in or create an account"

@@ -92,7 +92,11 @@ class WxAlertConfigFlow(ConfigFlow, domain=DOMAIN):
         """Offer setup with an existing key or a WxAlert account."""
         await self.async_set_unique_id(DOMAIN)
         self._abort_if_unique_id_configured()
-        return self.async_show_menu(step_id="user", menu_options=["pairing", "api_key"])
+        return self.async_show_menu(
+            step_id="user",
+            menu_options=["pairing", "api_key"],
+            description_placeholders={"pulcro_url": "https://pulcro.io/"},
+        )
 
     async def async_step_api_key(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Validate an existing subscriber key."""
