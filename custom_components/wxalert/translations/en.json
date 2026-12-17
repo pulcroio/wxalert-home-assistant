@@ -1,0 +1,265 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up WxAlert",
+        "description": "WxAlert by [Pulcro.io](https://pulcro.io/) brings weather alerts to your Home Assistant location. Sign in to get started, or enter a key if you already have one.",
+        "menu_options": {
+          "api_key": "I already have a WxAlert key",
+          "pairing": "Sign in or create an account"
+        }
+      },
+      "api_key": {
+        "title": "Enter your WxAlert subscriber key",
+        "data": {"api_key": "Subscriber key"},
+        "data_description": {"api_key": "Enter the key issued for this site."}
+      },
+      "pairing": {
+        "title": "Connect a WxAlert account",
+        "description": "Continue to retry connecting to the WxAlert account service."
+      },
+      "pairing_status": {
+        "title": "Verify weather coverage",
+        "description": "**Pairing code**\n\n# {code}\n\nOpen [Activate WxAlert]({url}) and sign in. The link fills in your pairing code and, when available, your configured Home Assistant coordinates. Review your site location before submitting it to WxAlert.\n\n**After approval, select Next here. If you close this window, choose account setup again to resume.**"
+      },
+      "wait_for_approval": {
+        "title": "Verify weather coverage"
+      },
+      "alerts": {
+        "title": "Choose alert types",
+        "description": "WxAlert coverage is ready. Choose the alerts you want to receive.",
+        "data": {
+          "warnings": "Warnings",
+          "watches": "Watches",
+          "advisories": "Advisories",
+          "other": "Other"
+        }
+      },
+      "alerts_lease": {
+        "title": "Choose alert types",
+        "description": "WxAlert coverage is ready. Choose the alerts you want to receive. This key uses a temporary session lease. Permanent device binding requires the WxAlert account service.",
+        "data": {
+          "warnings": "Warnings",
+          "watches": "Watches",
+          "advisories": "Advisories",
+          "other": "Other"
+        }
+      }
+    },
+    "create_entry": {
+      "settings_page": "WxAlert is connected and recommended alerts are selected. Open [WxAlert](/wxalert) to turn on Home Assistant notifications or send a test alert.",
+      "settings_page_lease": "WxAlert is connected with a temporary key. Open [WxAlert](/wxalert) to turn on Home Assistant notifications or send a test alert."
+    },
+    "progress": {
+      "waiting_for_approval": "**Pairing code**\n\n# {code}\n\nOpen [Activate WxAlert]({url}) and sign in. Review your Home Assistant location or place a pin on the map, then submit it.\n\n**WxAlert verifies coverage automatically. Home Assistant checks in the background while this window is open. If you close it, choose account setup again to resume.**"
+    },
+    "error": {
+      "access_required": "This installation needs approval or an active WxAlert entitlement. (WXA-202)",
+      "awaiting_account": "Open the activation link and submit your site location to request access.",
+      "cannot_connect": "Home Assistant could not establish or keep a connection to WxAlert. (WXA-104)",
+      "dns_failed": "Home Assistant could not look up the WxAlert server address. (WXA-101)",
+      "expired": "This key or session has expired. Check the key with WxAlert. (WXA-205)",
+      "gateway_unavailable": "The WxAlert gateway received an invalid response or timed out waiting for the setup service. (WXA-105)",
+      "invalid_auth": "WxAlert could not verify this subscriber key or installation. (WXA-201)",
+      "invalid_response": "The WxAlert setup response could not be read or was missing required information. (WXA-108)",
+      "key_in_use": "This key is in use by another installation. (WXA-204)",
+      "pending_approval": "WxAlert is verifying weather coverage for your site. Try again shortly.",
+      "request_timeout": "Home Assistant waited for WxAlert but the request timed out. (WXA-103)",
+      "server_error": "The WxAlert setup request failed on the server. (WXA-110)",
+      "service_unavailable": "The WxAlert setup service is temporarily unavailable. (WXA-106)",
+      "setup_unavailable": "The server does not provide this WxAlert setup endpoint. (WXA-203)",
+      "tls_failed": "Home Assistant could not establish a trusted HTTPS connection to WxAlert. (WXA-102)",
+      "try_later": "WxAlert is receiving too many requests. Wait before trying again. (WXA-107)",
+      "unexpected_status": "The server returned an unexpected status for the WxAlert setup request. (WXA-109)"
+    },
+    "abort": {
+      "already_configured": "WxAlert is already set up for this Home Assistant installation.",
+      "denied": "WxAlert declined this installation request. (WXA-206)",
+      "expired": "Your pairing request expired. Start account setup again for a new code. (WXA-205)",
+      "location_unsupported": "WxAlert supports Home locations in the 50 US states and Washington, DC."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "current_alerts": {
+        "name": "Current alerts",
+        "state_attributes": {
+          "alerts": {"name": "Alert / Event"}
+        }
+      }
+    }
+  },
+  "triggers": {
+    "highest_alert": {
+      "name": "WxAlert weather alert",
+      "description": "Follows the automation mode selected in WxAlert settings.",
+      "fields": {
+        "alert_type": {"name": "Alert type", "description": "Select from the alert types enabled in WxAlert."},
+        "lifecycle": {"name": "Status", "description": "Choose when this automation should run."}
+      }
+    },
+    "highest_active_alert_changed": {
+      "name": "Highest active alert changed",
+      "description": "When a different enabled alert becomes the highest active alert for your site, or no enabled alert remains active."
+    },
+    "alert_changed": {
+      "name": "WxAlert weather alert",
+      "description": "Follows the automation mode selected in WxAlert settings. Includes simulations.",
+      "fields": {
+        "alert_type": {"name": "Alert Type", "description": "Select from the alert types enabled in WxAlert."},
+        "lifecycle": {"name": "Status", "description": "Scheduled is available in Individual alerts mode. In Highest active alert mode, Started fires when the alert becomes highest."}
+      }
+    },
+    "simulated_alert_changed": {
+      "name": "WxAlert simulated alert",
+      "description": "When you send a matching test from the WxAlert sidebar.",
+      "fields": {
+        "alert_type": {"name": "Alert Type", "description": "Select from the alert types enabled in WxAlert."},
+        "lifecycle": {"name": "Status", "description": "Pick the status you want to test."}
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "highest_started": "{subtype} became highest",
+      "highest_ended": "{subtype} stopped being highest",
+      "highest_active_alert_changed": "Highest active alert changed",
+      "scheduled": "{subtype} scheduled",
+      "started": "{subtype} started",
+      "ended": "{subtype} ended",
+      "simulated_scheduled": "Simulated {subtype} scheduled",
+      "simulated_started": "Simulated {subtype} started",
+      "simulated_ended": "Simulated {subtype} ended"
+    },
+    "trigger_subtype": {
+      "tow": "Tornado Warning",
+      "svw": "Severe Thunderstorm Warning",
+      "ffw": "Flash Flood Warning",
+      "flood_warning": "Flood Warning",
+      "extreme_wind_warning": "Extreme Wind Warning",
+      "huw": "Hurricane Warning",
+      "storm_surge_warning": "Storm Surge Warning",
+      "tsw": "Tsunami Warning",
+      "ashfall_warning": "Ashfall Warning",
+      "avalanche_warning": "Avalanche Warning",
+      "bzw": "Blizzard Warning",
+      "blowing_dust_warning": "Blowing Dust Warning",
+      "civil_danger_warning": "Civil Danger Warning",
+      "coastal_flood_warning": "Coastal Flood Warning",
+      "dust_storm_warning": "Dust Storm Warning",
+      "earthquake_warning": "Earthquake Warning",
+      "extreme_cold_warning": "Extreme Cold Warning",
+      "extreme_heat_warning": "Extreme Heat Warning",
+      "fire_warning": "Fire Warning",
+      "freeze_warning": "Freeze Warning",
+      "gale_warning": "Gale Warning",
+      "hazardous_materials_warning": "Hazardous Materials Warning",
+      "hazardous_seas_warning": "Hazardous Seas Warning",
+      "heavy_freezing_spray_warning": "Heavy Freezing Spray Warning",
+      "high_surf_warning": "High Surf Warning",
+      "high_wind_warning": "High Wind Warning",
+      "hurricane_force_wind_warning": "Hurricane Force Wind Warning",
+      "ice_storm_warning": "Ice Storm Warning",
+      "lake_effect_snow_warning": "Lake Effect Snow Warning",
+      "lakeshore_flood_warning": "Lakeshore Flood Warning",
+      "law_enforcement_warning": "Law Enforcement Warning",
+      "nuclear_power_plant_warning": "Nuclear Power Plant Warning",
+      "radiological_hazard_warning": "Radiological Hazard Warning",
+      "red_flag_warning": "Red Flag Warning",
+      "shelter_in_place_warning": "Shelter In Place Warning",
+      "snow_squall_warning": "Snow Squall Warning",
+      "special_marine_warning": "Special Marine Warning",
+      "storm_warning": "Storm Warning",
+      "tropical_storm_warning": "Tropical Storm Warning",
+      "typhoon_warning": "Typhoon Warning",
+      "volcano_warning": "Volcano Warning",
+      "winter_storm_warning": "Winter Storm Warning",
+      "toa": "Tornado Watch",
+      "sva": "Severe Thunderstorm Watch",
+      "flood_watch": "Flood Watch",
+      "avalanche_watch": "Avalanche Watch",
+      "coastal_flood_watch": "Coastal Flood Watch",
+      "extreme_cold_watch": "Extreme Cold Watch",
+      "extreme_heat_watch": "Extreme Heat Watch",
+      "fire_weather_watch": "Fire Weather Watch",
+      "flash_flood_watch": "Flash Flood Watch",
+      "freeze_watch": "Freeze Watch",
+      "gale_watch": "Gale Watch",
+      "hazardous_seas_watch": "Hazardous Seas Watch",
+      "heavy_freezing_spray_watch": "Heavy Freezing Spray Watch",
+      "high_wind_watch": "High Wind Watch",
+      "hurricane_force_wind_watch": "Hurricane Force Wind Watch",
+      "hurricane_watch": "Hurricane Watch",
+      "lakeshore_flood_watch": "Lakeshore Flood Watch",
+      "storm_surge_watch": "Storm Surge Watch",
+      "storm_watch": "Storm Watch",
+      "tropical_storm_watch": "Tropical Storm Watch",
+      "tsunami_watch": "Tsunami Watch",
+      "typhoon_watch": "Typhoon Watch",
+      "winter_storm_watch": "Winter Storm Watch",
+      "air_stagnation_advisory": "Air Stagnation Advisory",
+      "ashfall_advisory": "Ashfall Advisory",
+      "avalanche_advisory": "Avalanche Advisory",
+      "blowing_dust_advisory": "Blowing Dust Advisory",
+      "brisk_wind_advisory": "Brisk Wind Advisory",
+      "coastal_flood_advisory": "Coastal Flood Advisory",
+      "cold_weather_advisory": "Cold Weather Advisory",
+      "dense_fog_advisory": "Dense Fog Advisory",
+      "dense_smoke_advisory": "Dense Smoke Advisory",
+      "dust_advisory": "Dust Advisory",
+      "flood_advisory": "Flood Advisory",
+      "freezing_fog_advisory": "Freezing Fog Advisory",
+      "freezing_spray_advisory": "Freezing Spray Advisory",
+      "frost_advisory": "Frost Advisory",
+      "heat_advisory": "Heat Advisory",
+      "high_surf_advisory": "High Surf Advisory",
+      "lake_wind_advisory": "Lake Wind Advisory",
+      "lakeshore_flood_advisory": "Lakeshore Flood Advisory",
+      "low_water_advisory": "Low Water Advisory",
+      "small_craft_advisory": "Small Craft Advisory",
+      "tsunami_advisory": "Tsunami Advisory",
+      "wind_advisory": "Wind Advisory",
+      "wwy": "Winter Weather Advisory",
+      "911_telephone_outage": "911 Telephone Outage",
+      "administrative_message": "Administrative Message",
+      "air_quality_alert": "Air Quality Alert",
+      "beach_hazards_statement": "Beach Hazards Statement",
+      "blue_alert": "Blue Alert",
+      "child_abduction_emergency": "Child Abduction Emergency",
+      "civil_emergency_message": "Civil Emergency Message",
+      "coastal_flood_statement": "Coastal Flood Statement",
+      "evacuation_immediate": "Evacuation Immediate",
+      "extreme_fire_danger": "Extreme Fire Danger",
+      "flash_flood_statement": "Flash Flood Statement",
+      "flood_statement": "Flood Statement",
+      "hazardous_weather_outlook": "Hazardous Weather Outlook",
+      "hydrologic_outlook": "Hydrologic Outlook",
+      "lakeshore_flood_statement": "Lakeshore Flood Statement",
+      "local_area_emergency": "Local Area Emergency",
+      "marine_weather_statement": "Marine Weather Statement",
+      "rip_current_statement": "Rip Current Statement",
+      "severe_weather_statement": "Severe Weather Statement",
+      "short_term_forecast": "Short Term Forecast",
+      "special_weather_statement": "Special Weather Statement",
+      "test": "Test",
+      "tropical_cyclone_local_statement": "Tropical Cyclone Local Statement"
+    }
+  },
+  "options": {
+    "step": {
+      "settings_page": {
+        "title": "WxAlert settings",
+        "description": "[Open the WxAlert settings page](/wxalert) to manage alert types, simulations, and this installation."
+      },
+      "init": {
+        "title": "Choose alert types",
+        "data": {
+          "warnings": "Warnings",
+          "watches": "Watches",
+          "advisories": "Advisories",
+          "other": "Other"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+WxAlert for Home Assistant
+Copyright 2026 Pulcro.io LLC
+
+Pulcro.io LLC licenses the Home Assistant integration code under the Apache
+License, Version 2.0. Third-party materials remain subject to their applicable
+licenses.
+
+The WxAlert and Pulcro.io names and logos are reserved. The brand/ artwork is
+excluded from the Apache 2.0 license. Pulcro.io LLC permits its display in,
+and redistribution as part of, the unmodified official integration package.
+Use of the marks to identify the origin of the software or reproduce notices
+is governed by Section 6 of Apache 2.0 and applicable law.
+
+Access to the proprietary hosted WxAlert service and API is governed by the
+WxAlert Terms of Service at https://wxalert.pulcro.io/terms.
+See https://wxalert.pulcro.io/license for licensing and branding information.
