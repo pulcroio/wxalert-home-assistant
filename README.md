@@ -6,11 +6,41 @@ The integration code is licensed under [Apache 2.0](LICENSE). See [NOTICE](NOTIC
 
 Section 7 of Apache 2.0 provides the integration as is, without express or implied warranties, except where applicable law requires otherwise or a warranty is agreed to in writing. Home Assistant needs an active internet connection to set up WxAlert and receive live alerts. Pulcro.io provides the hosted service on a best-effort basis, as is and as available, without express or implied warranties to the fullest extent permitted by law. See the [WxAlert Terms of Service](https://wxalert.pulcro.io/terms).
 
-WxAlert streams site-scoped weather alerts into Home Assistant and provides automation triggers and a simulation action. Home Assistant 2023.6.0 with Python 3.11 is the oldest verified runtime. For manual installation, copy `custom_components/wxalert` into the Home Assistant configuration directory under `custom_components`, restart Home Assistant, then add WxAlert from Settings → Devices & services. Marketplace publication is pending.
+WxAlert streams site-scoped weather alerts into Home Assistant and provides automation triggers and a simulation action.
 
-After publication, Home Assistant 2026.11 and later can use the built-in Marketplace. Home Assistant 2024.4.1 through 2026.10 can use HACS. Use manual installation on earlier supported releases.
+<!-- ha-marketplace:exclude-start -->
+## Install WxAlert
 
-[Home Assistant Marketplace publishing guide](https://contributors.home-assistant.io/marketplace/guides/integrations/) · [HACS prerequisites](https://www.hacs.dev/docs/use/download/prerequisites/)
+[![Open in Home Assistant](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=pulcroio&repository=wxalert-home-assistant&category=integration)
+
+You can install WxAlert directly from this public repository while catalog review is pending. After installation, follow [Setup and device ownership](#setup-and-device-ownership) to activate WxAlert and choose your alerts.
+
+### Home Assistant 2026.11 or newer
+
+1. Click **Open in Home Assistant** above, or go to **Settings → Marketplace → Add from link** and enter `pulcroio/wxalert-home-assistant`.
+2. If prompted, connect your GitHub account. Home Assistant requires this connection to add a custom repository. It only reads public repository information. If you prefer to skip the GitHub connection, use [Manual installation](#manual-installation).
+3. Select **Add** to add the repository. If Home Assistant asks for a type, select **Integration**. Open **WxAlert** and select **Install**.
+4. Follow the WxAlert setup prompts. If Home Assistant asks you to restart, restart it. To open setup yourself, go to **Settings → Devices & services → Add integration** and select **WxAlert**.
+
+[Home Assistant Marketplace instructions](https://www.home-assistant.io/integrations/marketplace/#custom-repositories)
+
+### Home Assistant 2024.4.1 through 2026.10 with HACS
+
+1. Click **Open in Home Assistant** above, or open **HACS → ⋮ → Custom repositories** and enter the URL of this GitHub repository. Select **Integration** and then **Add**.
+2. Open **WxAlert** in HACS, select **Download**, and restart Home Assistant.
+3. Go to **Settings → Devices & services → Add integration** and select **WxAlert**.
+
+[HACS custom repository instructions](https://hacs.dev/docs/faq/custom_repositories/)
+
+### Manual installation
+
+Manual installation requires file access to your Home Assistant configuration directory. The oldest verified version is Home Assistant 2023.6.0 with Python 3.11.
+
+1. On this GitHub page, select **Code → Download ZIP** and extract the archive.
+2. Copy the entire `custom_components/wxalert` folder from the archive into `custom_components` next to your Home Assistant `configuration.yaml`. Create `custom_components` if needed. The resulting path should be `custom_components/wxalert/manifest.json`, relative to your configuration directory.
+3. Restart Home Assistant, go to **Settings → Devices & services → Add integration**, and select **WxAlert**.
+
+<!-- ha-marketplace:exclude-end -->
 
 ## Setup and device ownership
 
