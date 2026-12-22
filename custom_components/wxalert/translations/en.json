@@ -84,7 +84,11 @@
       "current_alerts": {
         "name": "Current alerts",
         "state_attributes": {
-          "alerts": {"name": "Alert / Event"}
+          "alerts": {"name": "Alert / Event"},
+          "in_warning_state": {"name": "In warning state"},
+          "in_watch_state": {"name": "In watch state"},
+          "nws_color": {"name": "NWS color"},
+          "nws_rgb_color": {"name": "NWS RGB color"}
         }
       }
     }

@@ -52,6 +52,7 @@ def _alert_group(names, critical):
 
 
 CATALOG = json.loads(Path(__file__).with_name("alert_catalog.json").read_text(encoding="utf-8"))
+NWS_COLORS = json.loads(Path(__file__).with_name("nws_colors.json").read_text(encoding="utf-8"))
 ALERT_GROUPS = {group: _alert_group(names, CRITICAL_ALERTS.get(group, ())) for group, names in CATALOG.items()}
 ALERT_TYPES = {
     alert.selection_id: alert for group in ALERT_GROUPS.values() for alert in group
@@ -117,11 +118,20 @@ def hazard_icon(alert):
     return f"mdi:{icon}"
 
 
+def nws_color_attributes(alert):
+    """Expose the weather.gov hazard map color in template- and light-ready formats."""
+    color = NWS_COLORS.get(alert.name)
+    return {
+        "nws_color": color,
+        "nws_rgb_color": [int(color[index:index + 2], 16) for index in (1, 3, 5)] if color else None,
+    }
+
+
 def display_alert(alert):
     category = ALERT_CATEGORIES[alert.selection_id]
     color, background = PRESENTATION[category]
     return {"alert_type": alert.selection_id, "name": alert.name, "category": category,
-            "icon": hazard_icon(alert), "color": color, "background": background}
+            "icon": hazard_icon(alert), "color": color, "background": background, **nws_color_attributes(alert)}
 
 
 def selected_alerts(options):

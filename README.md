@@ -2,6 +2,8 @@
 
 Built by [Pulcro.io](https://pulcro.io/).
 
+See the [changelog](CHANGELOG.md) for release notes.
+
 The integration code is licensed under [Apache 2.0](LICENSE). See [NOTICE](NOTICE) for the branding terms and [WxAlert Software License and Branding](https://wxalert.pulcro.io/license) for the hosted service terms.
 
 Section 7 of Apache 2.0 provides the integration as is, without express or implied warranties, except where applicable law requires otherwise or a warranty is agreed to in writing. Home Assistant needs an active internet connection to set up WxAlert and receive live alerts. Pulcro.io provides the hosted service on a best-effort basis, as is and as available, without express or implied warranties to the fullest extent permitted by law. See the [WxAlert Terms of Service](https://wxalert.pulcro.io/terms).
@@ -93,9 +95,21 @@ content: |
 
 **History** stores the last 100 live alert changes that this installation received for selected types, including whether an alert was cancelled or expired. History stays on Home Assistant across restarts. Simulations and the initial snapshot do not add history entries. Removing the installation removes its local WxAlert history.
 
+The **Current alerts** sensor exposes `in_warning_state` and `in_watch_state`. Both can be true at the same time, in either automation mode. They reflect enabled alerts that are currently active at the site. The sensor is unavailable while the feed cannot confirm current conditions.
+
+`nws_color` and `nws_rgb_color` on **Current alerts** contain the [official weather.gov hazard map color](https://www.weather.gov/help-map/) for the highest-priority active alert. They are empty when there is no active alert. The same fields are available for every alert in the sensor's `alerts` list and for the alert that fired an automation in `trigger.event.data`. For example, after a **Started** trigger, pass the event's RGB list directly to a color-capable light:
+
+```yaml
+action: light.turn_on
+target:
+  entity_id: light.weather_indicator
+data:
+  rgb_color: "{{ trigger.event.data.nws_rgb_color }}"
+```
+
 ## Automation lifecycle
 
-In **WxAlert → Settings → Automation mode**, choose one mode for the installation and select **Save automation mode**. Existing installations start in **Individual alerts** mode unless a mode has already been selected. Only the selected mode runs its automations. Home Assistant continues tracking every selected alert for the Now and History views. Saving a mode applies to future transitions.
+In **WxAlert → Settings → Automation mode**, choose one mode for the installation and select **Save automation mode**. Home Assistant continues tracking every selected alert for the Now and History views. Saving a mode applies to future transitions.
 
 In the automation editor, select **Add trigger → By target → Services → WxAlert → WxAlert weather alert**. Choose an alert type and status. Earlier Home Assistant versions show the corresponding alert and status under the WxAlert device. The same trigger follows the selected mode, including in previously saved automations. **Highest active alert** is the default. Explicitly saved mode preferences are preserved.
 
@@ -110,6 +124,8 @@ In the automation editor, select **Add trigger → By target → Services → Wx
 In Highest active alert mode, **Fire Ended when a higher-priority alert takes over** is on by default. With it on, a Tornado Warning taking over from a Tornado Watch fires Watch Ended and then Warning Started. Turn it off to fire only Warning Started during that takeover. When a highest alert actually ends, Ended still fires before Started for the next active alert.
 
 Automation templates can read the alert type, reason, incident ID and any available effective times from `trigger.event.data`. Continuations, corrections and ordinary extensions update coverage quietly. The first connection and a reconnect after an expired checkpoint start quietly. When the checkpoint is still valid, WxAlert reconciles changes after a brief disconnect. Incomplete data or a network failure alone cannot trigger Ended.
+
+WxAlert stores the most recent 2,048 delivered incident and lifecycle pairs locally across normal Home Assistant restarts. A repeated feed event does not run an already-delivered lifecycle again. A still-active alert that the gateway selects for catch-up can run if its Started action was missed. Intentional Highest active alert handoffs and manual simulations still run.
 
 ### Home Assistant Core logs
 
