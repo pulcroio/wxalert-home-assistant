@@ -18,7 +18,7 @@ from homeassistant.helpers.storage import Store
 
 from .alerts import (
     ALERT_CATEGORIES, ALERT_TYPES, AlertMode, EventReason, EventType, SiteStatus, display_alert,
-    selected_alerts, simulation_event,
+    nws_color_attributes, selected_alerts, simulation_event,
 )
 from .compat import validation
 from .installation import installation_proof
@@ -41,6 +41,7 @@ DEFAULT_ALERT_MODE = AlertMode.HIGHEST
 END_HIGHEST_ON_TAKEOVER = "end_highest_on_takeover"
 DEFAULT_END_HIGHEST_ON_TAKEOVER = True
 HISTORY_LIMIT = 100
+DELIVERY_HISTORY_LIMIT = 2048
 CATEGORY_PRIORITY = {"warnings": 0, "watches": 1, "advisories": 2, "other": 3}
 ALERT_LOG_LEVELS = {"warnings": logging.ERROR, "watches": logging.WARNING}
 EARLIEST_START = datetime.min.replace(tzinfo=UTC)
@@ -115,6 +116,7 @@ class Runtime:
         self._cancel_expiry = None
         self.stream_store = stream_store
         self.stream_dirty = False
+        self.delivered = {}
         self.stream_scope = {
             "site": list(self.site), "zones": sorted(self.tracker.zones),
             "credential": sha256(entry.data["api_key"].encode()).hexdigest(),
@@ -128,6 +130,12 @@ class Runtime:
             self.feed.checkpoint = self.stream_checkpoint = stream_state.get("checkpoint")
             self.feed.has_snapshot = bool(self.stream_checkpoint)
             self.tracker.restore_tracking_state(stream_state, self._site_point())
+            deliveries = stream_state.get("delivered")
+            if deliveries is None:
+                # Older installations persisted the active snapshot but had no delivery ledger.
+                deliveries = [(incident, EventType.STARTED.value) for incident, item in self.tracker.active.items()
+                              if item.status == SiteStatus.ACTIVE]
+            self.delivered = dict.fromkeys(tuple(delivery) for delivery in deliveries)
             # An automation could not run while Home Assistant was off. Reconcile its history
             # without running an already-ended warning's actions on startup.
             now = datetime.now(UTC)
@@ -162,7 +170,20 @@ class Runtime:
         return self.entry.options.get(ALERT_MODE, DEFAULT_ALERT_MODE)
 
     def _stream_state(self):
-        return {"scope": self.stream_scope, "checkpoint": self.stream_checkpoint, **self.tracker.tracking_state()}
+        return {"scope": self.stream_scope, "checkpoint": self.stream_checkpoint,
+                "delivered": list(self.delivered), **self.tracker.tracking_state()}
+
+    @callback
+    def _claim_delivery(self, incident, lifecycle, *, fallback=False):
+        """Suppress repeated lifecycle deliveries, allowing intentional priority fallback."""
+        key = (incident, lifecycle.value)
+        if key in self.delivered:
+            return fallback
+        self.delivered[key] = None
+        if len(self.delivered) > DELIVERY_HISTORY_LIMIT:
+            self.delivered.pop(next(iter(self.delivered)))
+        self._save_stream_state()
+        return True
 
     @callback
     def _saved_stream_state(self):
@@ -251,8 +272,14 @@ class Runtime:
 
     @callback
     def _publish_highest(self, alert, lifecycle, reason):
+        # A takeover Ended is a priority handoff, separate from the alert's own Ended.
+        if reason != "takeover" and not self._claim_delivery(
+            alert["incident_id"], lifecycle, fallback=reason == EventReason.FALLBACK,
+        ):
+            return
         self.hass.bus.async_fire(HIGHEST_ALERT_EVENT, {
             **alert,
+            **nws_color_attributes(ALERT_TYPES[alert["alert_type"]]),
             "device_id": self.device_id,
             "event_type": lifecycle.value,
             "reason": reason,
@@ -264,16 +291,24 @@ class Runtime:
 
     def current_data(self):
         alerts = self.current_alerts()
+        active_categories = {item["category"] for item in alerts if item["status"] == SiteStatus.ACTIVE}
+        highest = self._highest_active
         return {
             "alerts": alerts,
             "active_count": sum(item["status"] == SiteStatus.ACTIVE for item in alerts),
             "scheduled_count": sum(item["status"] == SiteStatus.SCHEDULED for item in alerts),
+            "in_warning_state": "warnings" in active_categories,
+            "in_watch_state": "watches" in active_categories,
+            **(nws_color_attributes(ALERT_TYPES[highest["alert_type"]]) if highest else
+               {"nws_color": None, "nws_rgb_color": None}),
             "feed_status": self.feed_status,
             "last_complete_snapshot": self.last_complete_snapshot,
         }
 
     @callback
     def publish(self, event, starts_at=None, ends_at=None, *, context=None):
+        if not event.simulated and not self._claim_delivery(event.incident_id, event.event_type):
+            return
         event_name = LIVE_EVENT
         if event.simulated:
             event_name = HIGHEST_ALERT_EVENT if self.alert_mode == AlertMode.HIGHEST else SIMULATION_EVENT
@@ -283,6 +318,7 @@ class Runtime:
                 "device_id": self.device_id,
                 "alert_type": event.alert.selection_id,
                 "alert_name": event.alert.name,
+                **nws_color_attributes(event.alert),
                 "incident_id": event.incident_id,
                 "event_type": event.event_type.value,
                 "reason": event.reason.value,

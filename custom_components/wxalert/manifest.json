@@ -11,5 +11,5 @@
   "iot_class": "cloud_push",
   "issue_tracker": "https://wxalert.pulcro.io/issues/",
   "single_config_entry": true,
-  "version": "0.1"
+  "version": "0.1.1"
 }

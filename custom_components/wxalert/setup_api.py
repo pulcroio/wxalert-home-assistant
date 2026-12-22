@@ -17,7 +17,7 @@ from aiohttp import (
 )
 
 DOMAIN = "wxalert"
-USER_AGENT = "WxAlert/0.1+automation-modes (Home Assistant)"
+USER_AGENT = "WxAlert/0.1.1+automation-modes (Home Assistant)"
 API_ORIGIN = "https://api.wxalert.pulcro.io"
 ACTIVATION_URL = f"{API_ORIGIN}/home-assistant/activate"
 SETUP_PATH = "/api/v1/home-assistant"
